@@ -1,0 +1,32 @@
+
+<header class="topbar">
+  <div class="brand">Angular leaerning lab</div>
+  <button (click)="reset()">Reset Session</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <a routerLink="" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+    <a routerLink="profile" routerLinkActive="active">Profile form</a>
+    <a routerLink="dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="test" routerLinkActive="active">Test</a>
+    <a routerLink="template" routerLinkActive="active">Template</a>
+    <a routerLink="async-lab" routerLinkActive="active">Async Lab</a>
+      <a routerLink="products" routerLinkActive="active">Product Lab</a>
+        <a routerLink="simple" routerLinkActive="active">simple Lab</a>
+  </nav>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+
+
+<h1>Angular Interactive learning Website.</h1>
+<a href="">Home</a>
+<br>
+<a routerLink="test">test</a>
+<section class="main-page">
+  
+</section>

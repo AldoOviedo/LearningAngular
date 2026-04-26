@@ -1,0 +1,17 @@
+<h1>Welcome</h1>
+
+<div *ngIf="profile$ | async as p; else noProfile">
+  <p>Hello, <strong>{{ p.firstName }} {{p.lastName}}</strong> 👋</p>
+  <p>Age: {{ p.age }}</p>
+
+  <a routerLink="/dashboard">Go to dashboard</a>
+</div>
+
+<ng-template #noProfile>
+  <p>No profile set yet.</p>
+  <a routerLink="/profile">Set up profile</a>
+</ng-template>
+
+<hr />
+
+<button type="button" (click)="resetSession()">Reset Session</button>

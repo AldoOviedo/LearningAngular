@@ -1,0 +1,51 @@
+.card {
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #555;
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.error {
+  color: #ff8a8a;
+  font-size: 0.9rem;
+  margin-top: -6px;
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+pre {
+  background: #111;
+  border: 1px solid #333;
+  padding: 10px;
+  border-radius: 12px;
+  overflow: auto;
+}

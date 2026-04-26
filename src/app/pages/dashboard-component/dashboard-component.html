@@ -1,0 +1,11 @@
+ <h1>Dashboard</h1>
+
+    <div *ngIf="(profile$ | async) as p; else noProfile">
+      <p>Welcome, <strong>{{ p.firstName }}</strong> 👋</p>
+      <p>Your age is {{ p.age }}.</p>
+    </div>
+
+    <ng-template #noProfile>
+      <p>No profile yet. Go set it up.</p>
+      <a routerLink="/profile">Go to Profile Form</a>
+    </ng-template>

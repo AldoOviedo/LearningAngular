@@ -1,0 +1,266 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║  PRODUCT DISPLAY LAB — HTML TEMPLATE                         ║
+     ║                                                               ║
+     ║  This file is the "face" of your component.                   ║
+     ║  It reads data from the TypeScript file and displays it.      ║
+     ║                                                               ║
+     ║  KEY SYNTAX:                                                  ║
+     ║  {{ value }}          → Show a value from TypeScript          ║
+     ║  *ngFor="let x of y" → Loop through array y, call each x     ║
+     ║  *ngIf="condition"    → Only show this if condition is true   ║
+     ║  (click)="method()"   → When clicked, run this method         ║
+     ║  [class.name]="bool"  → Add CSS class "name" if bool is true ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+
+<div class="lab-container">
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 1: HEADER
+       Uses: {{ interpolation }}
+
+       This is the simplest Angular concept.
+       {{ labTitle }} reads the labTitle property from your .ts file
+       and displays it here. If labTitle changes, this updates automatically.
+
+       You already know this! It's the same as {{ result }} in your calculator.
+       ═══════════════════════════════════════════════ -->
+
+  <header class="lab-header">
+    <div class="header-content">
+      <div class="header-badge">LAB</div>
+      <h1>{{ labTitle }}</h1>
+      <p class="header-subtitle">
+        <!-- You can put expressions inside {{ }} too -->
+        {{ products.length }} parts available
+      </p>
+    </div>
+  </header>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 2: FILTER BUTTONS
+       Uses: *ngFor, (click), [class.active]
+
+       NEW CONCEPT — [class.active]="condition"
+       This adds the CSS class "active" to the button ONLY when
+       the condition is true. It's how we highlight the selected filter.
+
+       (click)="setFilter('all')" — when clicked, call setFilter
+       with the string 'all'. This updates activeFilter in the .ts file.
+       ═══════════════════════════════════════════════ -->
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Filter:</span>
+
+      <!-- Static filter buttons -->
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'all'"
+        (click)="setFilter('all')">
+        All
+      </button>
+
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'in-stock'"
+        (click)="setFilter('in-stock')">
+        In Stock
+      </button>
+
+      <button
+        class="filter-btn"
+        [class.active]="activeFilter === 'out-of-stock'"
+        (click)="setFilter('out-of-stock')">
+        Out of Stock
+      </button>
+
+      <!-- BONUS: Dynamic category buttons using *ngFor
+           This loops through the categories getter and creates
+           a button for each one. Same as looping products below,
+           but with strings instead of objects. -->
+      <span class="filter-divider">|</span>
+      <button
+        *ngFor="let cat of categories"
+        class="filter-btn"
+        [class.active]="activeFilter === cat"
+        (click)="setFilter(cat)">
+        {{ cat }}
+      </button>
+    </div>
+
+    <!-- Show how many results match the current filter -->
+    <span class="result-count">
+      {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 3: PRODUCT GRID
+       Uses: *ngFor, {{ interpolation }}, (click), *ngIf, [class]
+
+       THIS IS THE CORE SECTION — read carefully!
+
+       *ngFor="let product of filteredProducts"
+       ↓
+       This says: "For each item in the filteredProducts array,
+       create a copy of this <div> and call the current item 'product'."
+
+       So if filteredProducts has 6 items, Angular creates 6 cards.
+       Inside each card, {{ product.name }} shows THAT card's name.
+
+       It's like a for-loop in JavaScript:
+         for (let product of filteredProducts) {
+           // create a card with product.name, product.price, etc.
+         }
+       ═══════════════════════════════════════════════ -->
+
+  <div class="product-grid">
+
+    <div
+      *ngFor="let product of filteredProducts"
+      class="product-card"
+      [class.selected]="selectedProduct?.id === product.id"
+      [class.out-of-stock-card]="!product.inStock"
+      (click)="selectProduct(product)">
+  
+      <!-- ── STOCK BADGE ──
+           *ngIf="product.inStock" means:
+           Only show this <span> if product.inStock is true.
+           If it's false, this element doesn't exist in the DOM at all.
+
+           We use TWO *ngIf blocks — one for in stock, one for out.
+           (You can't put two *ngIf on the same element) -->
+
+      <span *ngIf="product.inStock" class="stock-badge in-stock">
+        In Stock
+      </span>
+      <span *ngIf="!product.inStock" class="stock-badge out-of-stock">
+        Out of Stock
+      </span>
+
+      <!-- ── PRODUCT INFO ──
+           All {{ }} interpolation — pulling values from the
+           current product object in the loop -->
+
+      <div class="card-body">
+        <span class="product-category">{{ product.category }}</span>
+        <h3 class="product-name">{{ product.name }}</h3>
+        <span class="product-brand">{{ product.brand }}</span>
+
+        <div class="product-meta">
+          <span class="product-price">{{ formatPrice(product.price) }}</span>
+          <span class="product-hp">{{ product.horsepower }}</span>
+        </div>
+
+        <div class="product-rating">
+          <span class="stars">{{ getStars(product.rating) }}</span>
+          <span class="rating-number">{{ product.rating }}</span>
+        </div>
+      </div>
+
+      <!-- Subtle click hint -->
+      <div class="card-footer">
+        <span class="click-hint">
+          {{ selectedProduct?.id === product.id ? 'Click to close' : 'Click for details' }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 4: DETAIL PANEL
+       Uses: *ngIf (the big one!)
+
+       *ngIf="selectedProduct"
+       ↓
+       selectedProduct starts as null. null is "falsy" in JavaScript,
+       so *ngIf="null" = false = this whole section is HIDDEN.
+
+       When you click a product, selectProduct() sets
+       selectedProduct = that product object. Now it's "truthy",
+       so *ngIf shows this entire <div>.
+
+       Inside, we use {{ selectedProduct.name }} etc. because
+       selectedProduct IS the product object you clicked on.
+       ═══════════════════════════════════════════════ -->
+
+  <div class="detail-overlay" *ngIf="selectedProduct" (click)="closeDetail()">
+    <div class="detail-panel" (click)="$event.stopPropagation()">
+
+      <!-- (click)="$event.stopPropagation()"
+           ↑ This prevents clicks INSIDE the panel from closing it.
+           Without this, clicking anything in the panel would bubble up
+           to the overlay and trigger closeDetail(). -->
+
+      <button class="close-btn" (click)="closeDetail()">✕</button>
+
+      <div class="detail-header">
+        <span class="detail-category">{{ selectedProduct.category }}</span>
+        <h2>{{ selectedProduct.name }}</h2>
+        <span class="detail-brand">by {{ selectedProduct.brand }}</span>
+      </div>
+
+      <div class="detail-body">
+        <p class="detail-description">{{ selectedProduct.description }}</p>
+
+        <div class="detail-stats">
+          <div class="stat">
+            <span class="stat-label">Price</span>
+            <span class="stat-value price">{{ formatPrice(selectedProduct.price) }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Power Gain</span>
+            <span class="stat-value">{{ selectedProduct.horsepower }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Rating</span>
+            <span class="stat-value">{{ getStars(selectedProduct.rating) }} {{ selectedProduct.rating }}/5</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Availability</span>
+            <span class="stat-value" [class]="getStockClass(selectedProduct.inStock)">
+              {{ selectedProduct.inStock ? 'Ready to Ship' : 'Backordered' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-footer">
+        <button
+          class="action-btn"
+          [class.disabled]="!selectedProduct.inStock"
+          [disabled]="!selectedProduct.inStock">
+          {{ selectedProduct.inStock ? 'Add to Cart' : 'Notify When Available' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 5: CONCEPT REFERENCE
+       A quick cheat-sheet right in the component
+       ═══════════════════════════════════════════════ -->
+
+  <footer class="lab-footer">
+    <div class="concepts-used">
+      <h3>Angular Concepts in This Lab</h3>
+      <div class="concept-chips">
+        <span class="chip">{{ interpolation }}</span>
+        <span class="chip">*ngFor</span>
+        <span class="chip">*ngIf</span>
+        <span class="chip">(click) events</span>
+        <span class="chip">[class] binding</span>
+        <span class="chip">Methods</span>
+        <span class="chip">Getters</span>
+        <span class="chip">Array.filter()</span>
+      </div>
+    </div>
+  </footer>
+
+</div>

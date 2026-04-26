@@ -1,0 +1,30 @@
+<h1>Profile Form</h1>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="card">
+      <label>
+        First name
+        <input formControlName="firstName" />
+      </label>
+      <br>
+      <label>
+        Last name
+        <input formControlName="lastName" />
+      </label>
+      <br>
+      <label>
+        Age :     
+        <input type="number" formControlName="age" />
+      </label>
+      <br>
+      <div class="row">
+        <button type="submit" [disabled]="form.invalid">Save</button>
+        <button type="button" (click)="showData()">Console Log</button>
+      </div>
+    </form>
+
+    <button (click)="showData()">Show data in console</button>
+
+    <h3>Live form value</h3>
+    <p> {{ form.value.firstName || 'no first name'}} </p>
+    <p>{{form.value.age || 'no age set'}}</p>
+    <p>{{form.value.lastName || 'no last name set'}}</p>
